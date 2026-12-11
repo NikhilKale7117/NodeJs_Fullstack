@@ -1,7 +1,6 @@
-const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || "/api").replace(
-  /\/$/,
-  "",
-);
+const apiBaseUrl = (
+  import.meta.env.VITE_API_BASE_URL || "http://localhost:4001/api"
+).replace(/\/$/, "");
 
 export type Todo = {
   _id?: string;
@@ -30,7 +29,8 @@ export async function apiRequest<T>(
   { body, token, headers, ...options }: ApiOptions = {},
 ): Promise<T> {
   const requestHeaders = new Headers(headers);
-  if (body !== undefined) requestHeaders.set("Content-Type", "application/json");
+  if (body !== undefined)
+    requestHeaders.set("Content-Type", "application/json");
   if (token) requestHeaders.set("Authorization", `Bearer ${token}`);
 
   const response = await fetch(`${apiBaseUrl}${path}`, {
