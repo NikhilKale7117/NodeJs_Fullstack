@@ -8,17 +8,31 @@ import { connectDB } from "./database/db.ts";
 dotenv.config();
 
 const app = express();
-const allowedOrigins = new Set([
+const exactAllowedOrigins = new Set([
   "http://localhost:5173",
   ...(process.env.FRONTEND_URLS || "")
     .split(",")
     .map((origin) => origin.trim().replace(/\/$/, ""))
     .filter(Boolean),
 ]);
+const wildcardAllowedOrigins = [...exactAllowedOrigins].filter((origin) =>
+  origin.includes("*"),
+);
+
+function isAllowedOrigin(origin: string): boolean {
+  if (exactAllowedOrigins.has(origin)) return true;
+
+  return wildcardAllowedOrigins.some((pattern) => {
+    const escapedPattern = pattern
+      .replace(/[.+?^${}()|[\]\\]/g, "\\$&")
+      .replace(/\*/g, ".*");
+    return new RegExp(`^${escapedPattern}$`).test(origin);
+  });
+}
 
 app.use((req, res, next) => {
   const origin = req.get("origin");
-  if (origin && allowedOrigins.has(origin)) {
+  if (origin && isAllowedOrigin(origin)) {
     res.setHeader("Access-Control-Allow-Origin", origin);
     res.setHeader("Vary", "Origin");
   }

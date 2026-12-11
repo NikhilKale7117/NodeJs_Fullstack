@@ -1,6 +1,10 @@
 const renderApiUrl = "https://nodejs-fullstack.onrender.com/api";
 
-const apiBaseUrl = (import.meta.env.API_URL || renderApiUrl).replace(/\/$/, "");
+const apiBaseUrl = (
+  import.meta.env.VITE_API_BASE_URL ||
+  import.meta.env.API_URL ||
+  renderApiUrl
+).replace(/\/$/, "");
 
 export type Todo = {
   _id?: string;

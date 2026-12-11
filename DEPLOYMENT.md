@@ -15,7 +15,7 @@ Do not commit database credentials or the JWT secret. The backend `.env` file is
 3. In the Vercel project settings, add these environment variables for Production (and Preview if needed):
    - `DB_URL`: MongoDB Atlas connection string.
    - `JWT_SECRET`: a long, unique random secret.
-   - `FRONTEND_URLS`: comma-separated frontend origins, for example `https://your-frontend.vercel.app`.
+   - `FRONTEND_URLS`: comma-separated frontend origins, for example `https://your-frontend.vercel.app`. A wildcard such as `https://*.vercel.app` is supported for preview deployments.
 4. Redeploy after setting the variables.
 
 The API is available under `https://your-backend.vercel.app/api`, for example `/api/user/login` and `/api/fetch`.
