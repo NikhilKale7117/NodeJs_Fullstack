@@ -16,7 +16,7 @@
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; min-width: 320px; min-height: 100vh; }
+body { margin: 0; min-width: 320px; min-height: 100vh; overflow-x: hidden; }
 button, input, textarea { font: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: wait; opacity: .66; }
@@ -210,17 +210,29 @@ a { color: inherit; text-decoration: none; }
   .auth-panel { padding: 19px 22px; }
   .auth-card { padding: 42px 0; }
   .auth-card h2 { font-size: 28px; }
+  .stack-form input, .stack-form textarea, .search-field input {
+    font-size: 16px;
+  }
   .copyright { font-size: 8px; }
+  .dashboard-content { padding-right: 16px; padding-left: 16px; }
+  .topbar { padding-right: 16px; padding-left: 16px; }
+  .breadcrumb { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mobile-logout { min-height: 44px; padding: 0 8px; }
   .welcome-row { flex-direction: column; align-items: stretch; gap: 17px; }
   .welcome-row h1 { max-width: 340px; font-size: 31px; }
   .new-task-button { align-self: flex-start; }
   .permission-note { align-items: flex-start; font-size: 10px; line-height: 1.6; }
-  .overview-stat { min-width: 105px; padding: 12px; }
+  .overview-strip { display: block; min-height: 0; }
+  .overview-stat { min-width: 0; padding: 16px; }
   .stat-label { font-size: 7px; }
   .overview-stat strong { font-size: 26px; }
   .stat-caption { font-size: 8px; }
-  .overview-divider { height: 48px; }
-  .overview-quote { font-size: 9px; }
+  .overview-divider { display: none; }
+  .overview-quote {
+    border-top: 1px solid #e9e7de;
+    padding: 14px 16px;
+    font-size: 10px;
+  }
   .section-heading { align-items: flex-start; flex-direction: column; }
   .search-field { width: 100%; }
   .task-card { gap: 10px; padding: 14px 12px; }
@@ -230,8 +242,30 @@ a { color: inherit; text-decoration: none; }
   .task-date { font-size: 8px; }
   .task-description { margin-top: 5px; }
   .task-actions { flex-direction: column; margin: -6px -6px 0 0; }
+  .task-actions .icon-button { width: 36px; height: 36px; }
   .owner-label { display: none; }
   .field-pair { grid-template-columns: 1fr; }
   .task-modal { padding: 21px 17px; }
+  .modal-actions { flex-direction: column-reverse; }
+  .modal-actions .button { width: 100%; min-height: 44px; }
+  .dashboard-footer {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
   .toast { right: 16px; bottom: 16px; left: 16px; text-align: center; }
+}
+
+@media (max-width: 360px) {
+  .auth-panel { padding-right: 16px; padding-left: 16px; }
+  .auth-mobile-brand { font-size: 15px; }
+  .quiet-label { font-size: 8px; }
+  .auth-card h2 { font-size: 26px; }
+  .auth-switch a { padding-right: 6px; padding-left: 6px; }
+  .dashboard-content { padding-right: 12px; padding-left: 12px; }
+  .topbar { padding-right: 12px; padding-left: 12px; }
+  .welcome-row h1 { font-size: 28px; }
+  .task-card { padding: 12px 10px; }
+  .task-description { overflow-wrap: anywhere; }
+  .modal-backdrop { padding: 10px; }
 }
