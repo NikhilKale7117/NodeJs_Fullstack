@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Navigate, Route, Routes, useNavigate } from "react-router-dom";
+import { getUserRole } from "./api";
 import AuthPage from "./components/AuthPage";
 import Dashboard from "./components/Dashboard";
 
@@ -10,6 +11,7 @@ function App() {
   const [token, setToken] = useState(
     () => window.localStorage.getItem("fieldnotes-token"),
   );
+  const role = token ? getUserRole(token) : null;
 
   const handleLogin = (newToken: string) => {
     window.localStorage.setItem("fieldnotes-token", newToken);
@@ -20,6 +22,7 @@ function App() {
   const handleLogout = () => {
     window.localStorage.removeItem("fieldnotes-token");
     queryClient.removeQueries({ queryKey: ["todos"] });
+    queryClient.removeQueries({ queryKey: ["users"] });
     setToken(null);
     navigate("/login", { replace: true });
   };
@@ -55,6 +58,24 @@ function App() {
         element={
           token ? (
             <Dashboard token={token} onLogout={handleLogout} />
+          ) : (
+            <Navigate to="/login" replace />
+          )
+        }
+      />
+      <Route
+        path="/dashboard/user-list"
+        element={
+          token ? (
+            role === "admin" ? (
+              <Dashboard
+                token={token}
+                onLogout={handleLogout}
+                activeScreen="users"
+              />
+            ) : (
+              <Navigate to="/dashboard" replace />
+            )
           ) : (
             <Navigate to="/login" replace />
           )

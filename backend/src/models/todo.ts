@@ -26,6 +26,5 @@ const todoSchema2 = new mongoose.Schema(
   },
   { timestamps: true },
 );
-2;
 
 export const NewTodo = mongoose.model("todo", todoSchema2);

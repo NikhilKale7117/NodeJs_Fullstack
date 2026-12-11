@@ -1,6 +1,7 @@
-const apiBaseUrl = (
-  import.meta.env.API_URL || "https://nodejs-fullstack.onrender.com/api"
-).replace(/\/$/, "");
+const localApiUrl = "http://localhost:4001/api";
+const renderApiUrl = "https://nodejs-fullstack.onrender.com/api";
+
+const apiBaseUrl = (import.meta.env.API_URL || localApiUrl).replace(/\/$/, "");
 
 export type Todo = {
   _id?: string;
@@ -18,6 +19,20 @@ export type TodoDraft = Pick<
   Todo,
   "title" | "givenName" | "surname" | "description"
 >;
+
+export type UserRole = "admin" | "user";
+
+export type User = {
+  _id?: string;
+  id?: string;
+  username: string;
+  email: string;
+  role: UserRole;
+  createdAt?: string;
+  updatedAt?: string;
+};
+
+export type UserDraft = Pick<User, "username" | "email" | "role">;
 
 type ApiOptions = Omit<RequestInit, "body"> & {
   body?: unknown;
@@ -99,6 +114,32 @@ export function updateTodo(
 
 export function deleteTodo(token: string, id: string): Promise<unknown> {
   return apiRequest(`/delete/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+    token,
+  });
+}
+
+export async function fetchUsers(token: string): Promise<User[]> {
+  const result = await apiRequest<{ users: User[] }>("/userList/users", {
+    token,
+  });
+  return Array.isArray(result?.users) ? result.users : [];
+}
+
+export function updateUser(
+  token: string,
+  id: string,
+  draft: UserDraft,
+): Promise<{ user: User }> {
+  return apiRequest(`/userList/updateUsers/${encodeURIComponent(id)}`, {
+    method: "PUT",
+    body: draft,
+    token,
+  });
+}
+
+export function deleteUser(token: string, id: string): Promise<unknown> {
+  return apiRequest(`/userList/deleteUsers/${encodeURIComponent(id)}`, {
     method: "DELETE",
     token,
   });

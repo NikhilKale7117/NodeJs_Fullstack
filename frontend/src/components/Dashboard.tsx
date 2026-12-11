@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { getUserRole } from "../api";
 import type { Todo, TodoDraft } from "../api";
 import {
@@ -10,10 +11,12 @@ import {
 import { getErrorMessage } from "../utils/errorMessage";
 import TaskFormModal from "./TaskFormModal";
 import TaskList from "./TaskList";
+import UserListScreen from "./UserListScreen";
 
 type DashboardProps = {
   token: string;
   onLogout: () => void;
+  activeScreen?: "tasks" | "users";
 };
 
 const emptyDraft: TodoDraft = {
@@ -27,7 +30,12 @@ function getTodoId(todo: Todo): string {
   return todo._id || todo.id || "";
 }
 
-function Dashboard({ token, onLogout }: DashboardProps) {
+function Dashboard({
+  token,
+  onLogout,
+  activeScreen = "tasks",
+}: DashboardProps) {
+  const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [formOpen, setFormOpen] = useState(false);
   const [editingTodo, setEditingTodo] = useState<Todo | null>(null);
@@ -94,7 +102,10 @@ function Dashboard({ token, onLogout }: DashboardProps) {
 
   const removeTodo = async (todo: Todo) => {
     const id = getTodoId(todo);
-    if (!id || !window.confirm(`Delete “${todo.title}”? This cannot be undone.`)) {
+    if (
+      !id ||
+      !window.confirm(`Delete “${todo.title}”? This cannot be undone.`)
+    ) {
       return;
     }
 
@@ -120,16 +131,31 @@ function Dashboard({ token, onLogout }: DashboardProps) {
         </a>
         <div className="side-section">
           <span className="side-label">WORKSPACE</span>
-          <button className="side-link selected" type="button">
+          <button
+            className={`side-link ${activeScreen === "tasks" ? "selected" : ""}`}
+            type="button"
+            onClick={() => navigate("/dashboard")}
+          >
             <span className="side-icon">◫</span> All tasks
             <span className="side-count">{todos.length}</span>
           </button>
+          {canManage && (
+            <button
+              className={`side-link ${activeScreen === "users" ? "selected" : ""}`}
+              type="button"
+              onClick={() => navigate("/dashboard/user-list")}
+            >
+              <span className="side-icon">◫</span> User List
+            </button>
+          )}
         </div>
         <div className="sidebar-bottom">
           <div className="profile-card">
             <div className="avatar">{role === "admin" ? "A" : "M"}</div>
             <div className="profile-copy">
-              <strong>{role === "admin" ? "Administrator" : "Workspace member"}</strong>
+              <strong>
+                {role === "admin" ? "Administrator" : "Workspace member"}
+              </strong>
               <span>{role || "signed in"}</span>
             </div>
             <button
@@ -148,7 +174,10 @@ function Dashboard({ token, onLogout }: DashboardProps) {
 
       <main className="main-panel">
         <header className="topbar">
-          <div className="breadcrumb"><span>Workspace</span><i>/</i> All tasks</div>
+          <div className="breadcrumb">
+            <span>Workspace</span>
+            <i>/</i> {activeScreen === "users" ? "User List" : "All tasks"}
+          </div>
           <div className="topbar-right">
             <span className="date-label">{dateLabel}</span>
             <button className="mobile-logout" type="button" onClick={onLogout}>
@@ -158,10 +187,16 @@ function Dashboard({ token, onLogout }: DashboardProps) {
         </header>
 
         <section className="dashboard-content">
-          <div className="welcome-row">
+          {activeScreen === "users" ? (
+            <UserListScreen token={token} />
+          ) : (
+            <>
+            <div className="welcome-row">
             <div>
               <p className="eyebrow">YOUR OVERVIEW</p>
-              <h1>A clear mind starts here<span>.</span></h1>
+              <h1>
+                A clear mind starts here<span>.</span>
+              </h1>
               <p className="welcome-subtitle">
                 Keep track of the things you want to move forward.
               </p>
@@ -181,8 +216,8 @@ function Dashboard({ token, onLogout }: DashboardProps) {
             <div className="permission-note">
               <span className="lock-icon">⌑</span>
               <span>
-                <strong>Read-only access.</strong> Creating, editing, and deleting
-                tasks requires an admin account.
+                <strong>Read-only access.</strong> Creating, editing, and
+                deleting tasks requires an admin account.
               </span>
             </div>
           )}
@@ -196,10 +231,14 @@ function Dashboard({ token, onLogout }: DashboardProps) {
             <div className="overview-divider" />
             <div className="overview-quote">
               <span className="quote-mark">“</span>
-              <span>Start where you are. Use what you have. Do what you can.</span>
+              <span>
+                Start where you are. Use what you have. Do what you can.
+              </span>
               <span className="quote-credit">— Arthur Ashe</span>
             </div>
-            <div className="overview-scribble" aria-hidden="true">✳</div>
+            <div className="overview-scribble" aria-hidden="true">
+              ✳
+            </div>
           </div>
 
           <section className="tasks-section">
@@ -207,7 +246,8 @@ function Dashboard({ token, onLogout }: DashboardProps) {
               <div>
                 <p className="eyebrow">THE BIG PICTURE</p>
                 <h2>
-                  Your tasks <span className="heading-count">{todos.length}</span>
+                  Your tasks{" "}
+                  <span className="heading-count">{todos.length}</span>
                 </h2>
               </div>
               <label className="search-field">
@@ -253,7 +293,9 @@ function Dashboard({ token, onLogout }: DashboardProps) {
             />
           </section>
           <footer className="dashboard-footer">
-            <span>FIELDNOTES <i>·</i> A LITTLE AT A TIME</span>
+            <span>
+              FIELDNOTES <i>·</i> A LITTLE AT A TIME
+            </span>
             <button
               type="button"
               onClick={() => void todosQuery.refetch()}
@@ -262,6 +304,8 @@ function Dashboard({ token, onLogout }: DashboardProps) {
               {todosQuery.isFetching ? "Refreshing…" : "Refresh tasks ↻"}
             </button>
           </footer>
+            </>
+          )}
         </section>
       </main>
 
@@ -282,7 +326,11 @@ function Dashboard({ token, onLogout }: DashboardProps) {
           onSave={saveTodo}
         />
       )}
-      {toast && <div className="toast" role="status">{toast}</div>}
+      {toast && (
+        <div className="toast" role="status">
+          {toast}
+        </div>
+      )}
     </div>
   );
 }

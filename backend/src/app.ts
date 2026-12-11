@@ -2,6 +2,7 @@ import express from "express";
 import dotenv from "dotenv";
 import router from "./routes/route.ts";
 import userRouter from "./routes/user.ts";
+import userListRouter from "./routes/userList.ts";
 import { connectDB } from "./database/db.ts";
 
 dotenv.config();
@@ -21,10 +22,7 @@ app.use((req, res, next) => {
     res.setHeader("Access-Control-Allow-Origin", origin);
     res.setHeader("Vary", "Origin");
   }
-  res.setHeader(
-    "Access-Control-Allow-Headers",
-    "Authorization, Content-Type",
-  );
+  res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type");
   res.setHeader(
     "Access-Control-Allow-Methods",
     "GET, POST, PUT, DELETE, OPTIONS",
@@ -50,6 +48,7 @@ app.use((_req, res, next) => {
 
 app.use("/api", router);
 app.use("/api/user", userRouter);
+app.use("/api/userList", userListRouter);
 
 app.get("/", (_req, res) => {
   res.json({
