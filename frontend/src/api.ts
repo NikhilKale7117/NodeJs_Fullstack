@@ -1,5 +1,5 @@
 const apiBaseUrl = (
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:4001/api"
+  import.meta.env.API_URL || "https://nodejs-fullstack.onrender.com/api"
 ).replace(/\/$/, "");
 
 export type Todo = {
